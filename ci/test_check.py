@@ -99,6 +99,18 @@ class Plan(unittest.TestCase):
                          [(["node", "tooling/check.mjs", "--install"], self.repo)])
         self.assertEqual(check.plan(self.repo, "linux", ("prepare",)), [])
 
+    def test_a_malformed_checks_json_is_refused(self):
+        for value in ({"checks": [["x"]]}, {"schema_version": 1, "checks": "x"},
+                      {"schema_version": 1, "checks": [[]]}, {"schema_version": 1, "checks": [["x", 1]]},
+                      {"schema_version": 1, "checks": [], "extra": 1}, ["x"]):
+            with self.subTest(value=value):
+                (self.repo / "checks.json").write_text(json.dumps(value))
+                with self.assertRaises(check.Refused):
+                    check.plan(self.repo, "linux")
+        (self.repo / "checks.json").write_text("{not json")
+        with self.assertRaises(check.Refused):
+            check.plan(self.repo, "linux")
+
     def test_no_recipe_is_an_error(self):
         with self.assertRaises(check.Refused):
             check.plan(self.repo, "linux")
@@ -156,6 +168,15 @@ class Run(unittest.TestCase):
         self.assertNotIn("GH_TOKEN", seen)
         self.assertEqual((seen["GIT_CONFIG_KEY_0"], seen["NPM_CONFIG_USERCONFIG"], seen["GOWORK"]),
                          ("url.x.insteadOf", "/etc/npmrc", "off"))
+
+    def test_a_recipe_for_another_host_says_so_and_runs_nothing(self):
+        other = "windows" if check.host() != "windows" else "linux"
+        repo = git_repo(self, [], f"schema_version: 1\ncomponent: example/x\nhosts: [{other}]\nactions:\n"
+                                  f"  check:\n    - {{executable: {json.dumps(PY)}, arguments: [-c, \"open('ran', 'w')\"]}}\n")
+        done = run(repo)
+        self.assertEqual(done.returncode, 0)
+        self.assertIn(f"its recipe doesn't run on {check.host()}", done.stdout)
+        self.assertFalse((repo / "ran").exists())
 
     def test_a_step_that_changes_the_repository_fails(self):
         repo = git_repo(self, [[PY, "-c", "open('generated.txt', 'w').write('x')"]])

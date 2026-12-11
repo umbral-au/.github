@@ -110,9 +110,15 @@ def plan(repo: Path, on: str | None = None, actions: tuple[str, ...] = ("check",
         path = repo / "checks.json"
         if not path.exists():
             raise Refused("no check recipe: umbra.dev.yaml or checks.json")
-        listed = json.loads(path.read_text(encoding="utf-8"))
-        if listed.get("schema_version") != 1:
-            raise Refused("checks.json: unsupported schema")
+        try:
+            listed = json.loads(path.read_text(encoding="utf-8"))
+        except ValueError as error:
+            raise Refused(f"checks.json: not JSON: {error}") from None
+        commands = listed.get("checks") if isinstance(listed, dict) else None
+        if (not isinstance(listed, dict) or listed.get("schema_version") != 1
+                or set(listed) != {"schema_version", "checks"} or not isinstance(commands, list)
+                or not all(isinstance(c, list) and c and all(isinstance(w, str) for w in c) for c in commands)):
+            raise Refused('checks.json: needs {"schema_version": 1, "checks": [[program, args...], ...]}')
         # checks.json is one list, the check, which prepares for itself.
         if "check" not in actions:
             return []
@@ -267,6 +273,10 @@ def fingerprint(repo: Path) -> str:
 def run(repo: Path, actions: tuple[str, ...] = ("check",), ci: bool = True) -> int:
     repo = repo.resolve()
     grouped = os.environ.get("GITHUB_ACTIONS") == "true"
+    data = recipe(repo)
+    if data is not None and host() not in data.get("hosts", [host()]):
+        say(f"its recipe doesn't run on {host()}")
+        return 0
     steps = plan(repo, actions=actions, ci=ci)
     if not steps:
         say(f"nothing to run on {host()} for this repository")

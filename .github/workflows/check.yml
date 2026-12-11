@@ -25,7 +25,7 @@ on:
 
 env:
   # git hash-object ci/check.py; ci/test_workflow.py keeps it current.
-  CHECK_BLOB: 0be682b9a54849657edf07486baf0e1a3e7159b2
+  CHECK_BLOB: 79e13167ca460ae8a01900a72c5625009ca413d6
 
 jobs:
   check:
