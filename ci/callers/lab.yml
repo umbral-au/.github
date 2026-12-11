@@ -1,0 +1,28 @@
+# A pull request labelled `lab` runs the shared check on the lab, whatever
+# it touches. Written by umbral-au/.github's ci/callers.py; change it there.
+name: lab
+
+on:
+  pull_request:
+    types: [labeled, synchronize, reopened]
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: >-
+      contains(github.event.pull_request.labels.*.name, 'lab') &&
+      (github.event.action != 'labeled' || github.event.label.name == 'lab')
+    uses: umbral-au/.github/.github/workflows/check.yml@{commit}
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    with:
+      runs-on: '{runs_on}'
+      build: {build}

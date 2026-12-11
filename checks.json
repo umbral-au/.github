@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
   "checks": [
-    ["python3", "-m", "unittest", "discover", "-s", "ci", "-p", "test_*.py"]
+    ["uv", "run", "--no-project", "--with", "pyyaml==6.0.3", "python", "-m", "unittest", "discover", "-s", "ci", "-p", "test_*.py"]
   ]
 }

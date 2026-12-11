@@ -1,0 +1,56 @@
+# The repository's CI: the shared check (umbral-au/.github), on the lab.
+# Written by umbral-au/.github's ci/callers.py; change it there.
+#
+# - Pull requests run only when they touch CI, a lockfile or a toolchain
+#   pin (everything else is `just check`'s job); a `lab` label runs any
+#   pull request (lab.yml).
+# - Main runs after each merge, one at a time (a burst keeps the newest).
+# - Nightly when main moved since its last green run; weekly in full.
+name: ci
+
+on:
+  pull_request:
+    paths:
+      - ".github/**"
+      - "umbra.dev.yaml"
+      - "checks.json"
+      - "package.json"
+      - "**/pnpm-lock.yaml"
+      - "**/package-lock.json"
+      - "**/yarn.lock"
+      - "**/bun.lock"
+      - "**/bun.lockb"
+      - "**/Cargo.lock"
+      - "**/go.sum"
+      - "**/uv.lock"
+      - "**/.node-version"
+      - "**/.nvmrc"
+      - "**/.tool-versions"
+      - "**/mise.toml"
+      - "**/rust-toolchain"
+      - "**/rust-toolchain.toml"
+      - "**/.python-version"
+  push:
+    branches: [main]
+  schedule:
+    - cron: "{nightly}" # nightly: runs only when main moved since its last green run
+    - cron: "{weekly}" # weekly: the full sweep
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: umbral-au/.github/.github/workflows/check.yml@{commit}
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    with:
+      runs-on: '{runs_on}'
+      build: {build}
