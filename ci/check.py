@@ -8,7 +8,7 @@ workflow `.github/workflows/check.yml`, so the two can't drift.
 
   check.py plan REPO    print the commands for this host
   check.py tools REPO   the exact tool versions the recipe pins (to $GITHUB_OUTPUT)
-  check.py run REPO     prepare, then check; stops at the first failure
+  check.py run REPO [--build]   prepare, then check (then build); stops at the first failure
 
 The operator CLI isn't needed: the one use recipes make of it,
 `umbra registry exec -- COMMAND`, gives COMMAND the private registry, which
@@ -65,7 +65,7 @@ def inside(repo: Path, cwd: str) -> Path:
     return where
 
 
-def plan(repo: Path, on: str | None = None) -> list[Step]:
+def plan(repo: Path, on: str | None = None, build: bool = False) -> list[Step]:
     on = on or host()
     data = recipe(repo)
     if data is None:
@@ -80,7 +80,8 @@ def plan(repo: Path, on: str | None = None) -> list[Step]:
         return []
     steps = []
     actions = data.get("actions") or {}
-    for entry in [*(actions.get("prepare") or []), *(actions.get("check") or [])]:
+    names = ["prepare", "check", *(["build"] if build else [])]
+    for entry in [step for name in names for step in actions.get(name) or []]:
         if on not in entry.get("hosts", [on]):
             continue
         argv = [str(entry["executable"]), *[str(arg) for arg in entry.get("arguments", [])]]
@@ -103,8 +104,8 @@ def tools(repo: Path) -> dict[str, str]:
     return pinned
 
 
-def run(repo: Path) -> int:
-    steps = plan(repo)
+def run(repo: Path, build: bool = False) -> int:
+    steps = plan(repo, build=build)
     if not steps:
         print(f"check: nothing to run on {host()} for this repository", flush=True)
         return 0
@@ -125,6 +126,9 @@ def run(repo: Path) -> int:
 
 
 def main(argv: list[str]) -> int:
+    build = argv[3:] == ["--build"]
+    if build and argv[1] == "run":
+        argv = argv[:3]
     if len(argv) != 3 or argv[1] not in ("plan", "tools", "run"):
         print(__doc__, file=sys.stderr)
         return 2
@@ -143,7 +147,7 @@ def main(argv: list[str]) -> int:
             else:
                 sys.stdout.write(text)
             return 0
-        return run(repo)
+        return run(repo, build)
     except Refused as reason:
         print(f"::error::check: {reason}", flush=True)
         return 1

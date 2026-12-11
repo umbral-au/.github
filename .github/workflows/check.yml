@@ -17,13 +17,17 @@ on:
         description: Runner labels, as JSON.
         type: string
         default: '["self-hosted", "umbra-ci"]'
+      build:
+        description: Also run the recipe's build action after its check.
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 env:
   # git hash-object ci/check.py; ci/test_workflow.py keeps it current.
-  CHECK_BLOB: efcbe5cf2ecdb0cb08122d03861cdb366d1a5985
+  CHECK_BLOB: eb3ff7b4c13f1d5e598fa17f5c6b3eec5d695cc7
 
 jobs:
   check:
@@ -84,4 +88,4 @@ jobs:
           uv venv --seed --managed-python --python "${{ steps.tools.outputs.python }}" "$RUNNER_TEMP/python"
           echo "$RUNNER_TEMP/python/bin" >> "$GITHUB_PATH"
       - name: Check
-        run: uv run --no-project --with pyyaml==6.0.3 python "$RUNNER_TEMP/check.py" run .
+        run: uv run --no-project --with pyyaml==6.0.3 python "$RUNNER_TEMP/check.py" run . ${{ inputs.build && '--build' || '' }}

@@ -47,6 +47,11 @@ class Plan(unittest.TestCase):
             (["go", "vet", "./..."], self.repo)])
         self.assertEqual(steps[2].environment, {"GOWORK": "off"})
 
+    def test_build_comes_after_check_when_asked(self):
+        (self.repo / "umbra.dev.yaml").write_text(RECIPE)
+        self.assertEqual([s.argv for s in check.plan(self.repo, "linux", build=True)][-1], ["pnpm", "build"])
+        self.assertNotIn(["pnpm", "build"], [s.argv for s in check.plan(self.repo, "linux")])
+
     def test_the_registry_wrapper_is_the_only_operator_cli_use_allowed(self):
         (self.repo / "umbra.dev.yaml").write_text(RECIPE.replace(
             "{executable: pnpm, arguments: [lint], cwd: web}",
