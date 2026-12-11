@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "checks": [
+    ["python3", "-m", "unittest", "discover", "-s", "ci", "-p", "test_*.py"]
+  ]
+}

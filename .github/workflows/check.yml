@@ -1,0 +1,87 @@
+# The one check, shared by every repository's CI: it runs the repository's
+# own recipe (umbra.dev.yaml's prepare and check actions, or checks.json),
+# the same commands `just check` runs locally. Call it pinned to a commit:
+#
+#   jobs:
+#     check:
+#       uses: umbral-au/.github/.github/workflows/check.yml@<commit>
+#
+# The runner script (ci/check.py) is fetched by its git blob hash, so a
+# pinned call always runs the script that was reviewed with it.
+name: check
+
+on:
+  workflow_call:
+    inputs:
+      runs-on:
+        description: Runner labels, as JSON.
+        type: string
+        default: '["self-hosted", "umbra-ci"]'
+
+permissions:
+  contents: read
+
+env:
+  # git hash-object ci/check.py; ci/test_workflow.py keeps it current.
+  CHECK_BLOB: efcbe5cf2ecdb0cb08122d03861cdb366d1a5985
+
+jobs:
+  check:
+    runs-on: ${{ fromJSON(inputs.runs-on) }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Fetch the shared check runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -fsSL --retry 3 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github.raw" \
+            -o "$RUNNER_TEMP/check.py" "https://api.github.com/repos/umbral-au/.github/git/blobs/$CHECK_BLOB"
+          test "$(git hash-object "$RUNNER_TEMP/check.py")" = "$CHECK_BLOB"
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.13.14
+          enable-cache: false
+      - name: Read the recipe's tool versions
+        id: tools
+        run: uv run --no-project --with pyyaml==6.0.3 python "$RUNNER_TEMP/check.py" tools .
+      - if: steps.tools.outputs.node != ''
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: ${{ steps.tools.outputs.node }}
+      - if: steps.tools.outputs.node == '' && hashFiles('.node-version') != ''
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .node-version
+      - if: steps.tools.outputs.pnpm != ''
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+        with:
+          version: ${{ steps.tools.outputs.pnpm }}
+      - if: steps.tools.outputs.rust != ''
+        uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
+        with:
+          toolchain: ${{ steps.tools.outputs.rust }}
+          components: rustfmt, clippy
+      - if: steps.tools.outputs.go != ''
+        uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version: ${{ steps.tools.outputs.go }}
+          cache: false
+      - if: steps.tools.outputs.go == '' && hashFiles('go.mod') != ''
+        uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - if: steps.tools.outputs.bun != ''
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: ${{ steps.tools.outputs.bun }}
+      - if: steps.tools.outputs.python != ''
+        name: Python from uv's standalone builds
+        run: |
+          uv venv --seed --managed-python --python "${{ steps.tools.outputs.python }}" "$RUNNER_TEMP/python"
+          echo "$RUNNER_TEMP/python/bin" >> "$GITHUB_PATH"
+      - name: Check
+        run: uv run --no-project --with pyyaml==6.0.3 python "$RUNNER_TEMP/check.py" run .
