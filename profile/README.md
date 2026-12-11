@@ -16,4 +16,4 @@ Umbral is the Australian business that builds and operates Umbra and its brands,
 
 - **Website:** [umbral.au](https://umbral.au)
 - **Security reports:** [umbral.au/security](https://umbral.au/security), not public issues
-- **Contact:** hello@umbra.me
+- **Contact:** hello@umbral.au
