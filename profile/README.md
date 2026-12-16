@@ -4,7 +4,7 @@ We're an independent software company in Perth, Western Australia. We build [Umb
 
 ### Open source
 
-- **[Axio](https://github.com/axio-sh/axio)** is a coding agent for your terminal. Build it from source and follow the [contribution guide](https://github.com/axio-sh/axio/blob/main/CONTRIBUTING.md) to make your first change.
+- **[Axio](https://github.com/umbral-au/axio)** is a coding agent for your terminal. Build it from source and follow the [contribution guide](https://github.com/umbral-au/axio/blob/main/CONTRIBUTING.md) to make your first change.
 - **[Capture](https://github.com/umbra-ninja/capture)** lets you select, annotate and save a screenshot on macOS, Windows or Linux.
 
 ### Brands
