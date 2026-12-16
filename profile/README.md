@@ -1,19 +1,23 @@
 # Umbral
 
-Umbral is the Australian business that builds and operates Umbra and its brands, based in Perth, Western Australia.
+We're an independent software company in Perth, Western Australia. We build [Umbra](https://umbra.me), the ecosystem that connects our products. Umbra Account handles sign-in and subscriptions for products that use it.
+
+### Open source
+
+- **[Axio](https://github.com/umbral-au/axio)** is a coding agent for your terminal. Build it from source and follow the [contribution guide](https://github.com/umbral-au/axio/blob/main/CONTRIBUTING.md) to make your first change.
+- **[Capture](https://github.com/umbra-ninja/capture)** lets you select, annotate and save a screenshot on macOS, Windows or Linux.
 
 ### Brands
 
-- **Umbra** ([umbra.me](https://umbra.me), [@umbra-me](https://github.com/umbra-me)): the house brand and the Umbra account, with one sign-in and every plan and subscription for every product.
-- **Umbra Nexus** ([@umbra-nexus](https://github.com/umbra-nexus)): security for people: passwords, one-time codes, passkeys, devices and AI agents.
-- **Axio** ([axio.sh](https://axio.sh), [@axio-sh](https://github.com/axio-sh)): one place to work with AI agents.
-- **Omnel** ([omnel.me](https://omnel.me), [@omnel](https://github.com/omnel)): the platform for building and running software.
-- **Evade** ([evade.fail](https://evade.fail), [@evade-fail](https://github.com/evade-fail)): products that each help you evade a kind of failure.
-- **Umbra Ninja** ([umbra.ninja](https://umbra.ninja), [@umbra-ninja](https://github.com/umbra-ninja)): small, sharp one-off tools.
-- **Vexel** ([vexel.sh](https://vexel.sh), [@vexel-sh](https://github.com/vexel-sh)): the Discord bot.
+- **[Evade](https://evade.fail)** makes templates to help you organise your work.
+- **[Umbra Ninja](https://umbra.ninja)** makes desktop utilities for everyday tasks.
+- **Umbra Nexus** focuses on passwords, passkeys and personal security.
+- **[Axio](https://axio.sh)** builds tools for developers working with AI agents.
+- **[Vexel](https://vexel.sh)** helps people run Discord communities.
+- **[Omnel](https://omnel.me)** builds tools for licensing and delivering software.
 
 ### More
 
-- **Website:** [umbral.au](https://umbral.au)
-- **Security reports:** [umbral.au/security](https://umbral.au/security), not public issues
-- **Contact:** hello@umbral.au
+- **Website** · [umbral.au](https://umbral.au)
+- **Support and enquiries** · [hello@umbral.au](mailto:hello@umbral.au)
+- **Security reports** · [Report a vulnerability privately](https://umbral.au/security)
